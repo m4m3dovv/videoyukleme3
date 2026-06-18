@@ -1,0 +1,28 @@
+FROM python:3.12-slim
+
+# Sistem paketləri
+RUN apt-get update && apt-get install -y \
+    ffmpeg \
+    curl \
+    wget \
+    && rm -rf /var/lib/apt/lists/*
+
+# İş qovluğu
+WORKDIR /app
+
+# Python paketləri
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Layihə faylları
+COPY . .
+
+# Müvəqqəti qovluq
+RUN mkdir -p /tmp/tg_video_downloads logs
+
+# İstifadəçi
+RUN useradd -m -u 1000 botuser && chown -R botuser:botuser /app /tmp/tg_video_downloads
+USER botuser
+
+# Başlat
+CMD ["python", "main.py"]
